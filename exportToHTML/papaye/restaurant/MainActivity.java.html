@@ -1,0 +1,318 @@
+<html>
+<head>
+<title>MainActivity.java</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<style type="text/css">
+.ln { color: rgb(0,0,0); font-weight: normal; font-style: normal; }
+.s0 { color: rgb(0,0,128); font-weight: bold; }
+.s1 { }
+.s2 { color: rgb(128,128,128); font-style: italic; }
+.s3 { color: rgb(0,128,0); font-weight: bold; }
+.s4 { color: rgb(0,0,255); }
+</style>
+</head>
+<BODY BGCOLOR="#ffffff">
+<TABLE CELLSPACING=0 CELLPADDING=5 COLS=1 WIDTH="100%" BGCOLOR="#C0C0C0" >
+<TR><TD><CENTER>
+<FONT FACE="Arial, Helvetica" COLOR="#000000">
+MainActivity.java</FONT>
+</center></TD></TR></TABLE>
+<pre>
+
+<span class="s0">package </span><span class="s1">papaye.restaurant; 
+ 
+</span><span class="s0">import </span><span class="s1">android.app.ProgressDialog; 
+</span><span class="s0">import </span><span class="s1">android.content.Intent; 
+</span><span class="s0">import </span><span class="s1">android.graphics.Color; 
+</span><span class="s0">import </span><span class="s1">android.graphics.drawable.Drawable; 
+</span><span class="s0">import </span><span class="s1">android.location.Location; 
+</span><span class="s0">import </span><span class="s1">android.location.LocationManager; 
+</span><span class="s0">import </span><span class="s1">android.os.AsyncTask; 
+</span><span class="s0">import </span><span class="s1">android.os.Bundle; 
+</span><span class="s0">import </span><span class="s1">android.support.v4.app.FragmentActivity; 
+</span><span class="s0">import </span><span class="s1">android.util.Log; 
+</span><span class="s0">import </span><span class="s1">android.view.View; 
+</span><span class="s0">import </span><span class="s1">android.view.View.OnClickListener; 
+</span><span class="s0">import </span><span class="s1">android.view.animation.AnimationUtils; 
+</span><span class="s0">import </span><span class="s1">android.widget.Button; 
+</span><span class="s0">import </span><span class="s1">android.widget.RelativeLayout; 
+ 
+</span><span class="s0">import </span><span class="s1">com.google.android.gms.maps.CameraUpdate; 
+</span><span class="s0">import </span><span class="s1">com.google.android.gms.maps.CameraUpdateFactory; 
+</span><span class="s0">import </span><span class="s1">com.google.android.gms.maps.GoogleMap; 
+</span><span class="s0">import </span><span class="s1">com.google.android.gms.maps.GoogleMap.OnMarkerClickListener; 
+</span><span class="s0">import </span><span class="s1">com.google.android.gms.maps.MapsInitializer; 
+</span><span class="s0">import </span><span class="s1">com.google.android.gms.maps.SupportMapFragment; 
+</span><span class="s0">import </span><span class="s1">com.google.android.gms.maps.model.LatLng; 
+</span><span class="s0">import </span><span class="s1">com.google.android.gms.maps.model.LatLngBounds; 
+</span><span class="s0">import </span><span class="s1">com.google.android.gms.maps.model.Marker; 
+</span><span class="s0">import </span><span class="s1">com.google.android.gms.maps.model.MarkerOptions; 
+</span><span class="s0">import </span><span class="s1">com.google.android.gms.maps.model.PolylineOptions; 
+</span><span class="s0">import </span><span class="s1">com.google.android.maps.GeoPoint; 
+</span><span class="s0">import </span><span class="s1">com.google.android.maps.Overlay; 
+ 
+</span><span class="s0">import </span><span class="s1">org.w3c.dom.Document; 
+ 
+</span><span class="s0">import </span><span class="s1">java.util.ArrayList; 
+</span><span class="s0">import </span><span class="s1">java.util.HashMap; 
+</span><span class="s0">import </span><span class="s1">java.util.Iterator; 
+</span><span class="s0">import </span><span class="s1">java.util.List; 
+</span><span class="s0">import </span><span class="s1">java.util.Map; 
+</span><span class="s0">import </span><span class="s1">java.util.Map.Entry; 
+ 
+</span><span class="s0">import </span><span class="s1">papaye.getset.CustomMarker; 
+</span><span class="s0">import </span><span class="s1">papaye.util.ConnectionDetector; 
+</span><span class="s0">import </span><span class="s1">papaye.util.GPSTracker; 
+ 
+</span><span class="s0">public class </span><span class="s1">MainActivity </span><span class="s0">extends </span><span class="s1">FragmentActivity { 
+ 
+    List&lt;Overlay&gt; mapOverlays; 
+    GeoPoint point1, point2; 
+    LocationManager locManager; 
+    Drawable drawable; 
+    Document document; 
+    v2GetRouteDirection v2GetRouteDirection; 
+    LatLng fromPosition; 
+    LatLng toPosition; 
+    GoogleMap mGoogleMap; 
+    MarkerOptions markerOptions; 
+    Location location; 
+    String lat, lng, map, nm, ad, id, rate; 
+    </span><span class="s0">double </span><span class="s1">destlat, destlng, curlst, curlng; 
+    GPSTracker gps; 
+    </span><span class="s0">double </span><span class="s1">latitude; 
+    </span><span class="s0">double </span><span class="s1">longitude; 
+    Button btn_detail; 
+    </span><span class="s0">private </span><span class="s1">HashMap&lt;CustomMarker, Marker&gt; markersHashMap; 
+    </span><span class="s0">private </span><span class="s1">Iterator&lt;Entry&lt;CustomMarker, Marker&gt;&gt; iter; 
+    </span><span class="s0">private </span><span class="s1">CameraUpdate cu; 
+    </span><span class="s0">private </span><span class="s1">CustomMarker customMarkerOne, customMarkerTwo; 
+    Boolean isInternetPresent = </span><span class="s0">false</span><span class="s1">; 
+    ConnectionDetector cd; 
+    View layout12; 
+ 
+    @Override 
+    </span><span class="s0">protected void </span><span class="s1">onCreate(Bundle savedInstanceState) { 
+        </span><span class="s0">super</span><span class="s1">.onCreate(savedInstanceState); 
+        setContentView(R.layout.activity_main); 
+ 
+        cd = </span><span class="s0">new </span><span class="s1">ConnectionDetector(getApplicationContext()); 
+ 
+        isInternetPresent = cd.isConnectingToInternet(); 
+        </span><span class="s2">// check for Internet status</span><span class="s1"> 
+        </span><span class="s0">if </span><span class="s1">(isInternetPresent) { 
+            </span><span class="s2">// Internet Connection is Present</span><span class="s1"> 
+            </span><span class="s2">// make HTTP requests</span><span class="s1"> 
+            </span><span class="s2">// showAlertDialog(getApplicationContext(), &quot;Internet Connection&quot;,</span><span class="s1"> 
+            </span><span class="s2">// &quot;You have internet connection&quot;, true);</span><span class="s1"> 
+            btn_detail = (Button) findViewById(R.id.btn_detail); 
+            markersHashMap = </span><span class="s0">new </span><span class="s1">HashMap&lt;CustomMarker, Marker&gt;(); 
+            MapsInitializer.initialize(getApplicationContext()); 
+ 
+            gps = </span><span class="s0">new </span><span class="s1">GPSTracker(MainActivity.</span><span class="s0">this</span><span class="s1">); 
+            </span><span class="s2">// check if GPS enabled</span><span class="s1"> 
+            </span><span class="s0">if </span><span class="s1">(gps.canGetLocation()) { 
+                latitude = gps.getLatitude(); 
+                longitude = gps.getLongitude(); 
+ 
+                </span><span class="s2">// \n is for new line</span><span class="s1"> 
+ 
+            } </span><span class="s0">else </span><span class="s1">{ 
+                </span><span class="s2">// can't get location</span><span class="s1"> 
+                </span><span class="s2">// GPS or Network is not enabled</span><span class="s1"> 
+                </span><span class="s2">// Ask user to enable GPS/network in settings</span><span class="s1"> 
+                gps.showSettingsAlert(); 
+            } 
+            Intent iv = getIntent(); 
+            lat = iv.getStringExtra(</span><span class="s3">&quot;lat&quot;</span><span class="s1">); 
+            lng = iv.getStringExtra(</span><span class="s3">&quot;lng&quot;</span><span class="s1">); 
+            map = iv.getStringExtra(</span><span class="s3">&quot;map&quot;</span><span class="s1">); 
+            nm = iv.getStringExtra(</span><span class="s3">&quot;nm&quot;</span><span class="s1">); 
+            ad = iv.getStringExtra(</span><span class="s3">&quot;ad&quot;</span><span class="s1">); 
+            id = iv.getStringExtra(</span><span class="s3">&quot;id&quot;</span><span class="s1">); 
+            rate = iv.getStringExtra(</span><span class="s3">&quot;rate&quot;</span><span class="s1">); 
+ 
+            </span><span class="s0">try </span><span class="s1">{ 
+                destlat = Double.parseDouble(lat); 
+                destlng = Double.parseDouble(lng); 
+                </span><span class="s2">// curlst = Double.parseDouble(latitude);</span><span class="s1"> 
+                </span><span class="s2">// curlng = Double.parseDouble(longitude);</span><span class="s1"> 
+            } </span><span class="s0">catch </span><span class="s1">(NumberFormatException e) { 
+                </span><span class="s2">// TODO: handle exception</span><span class="s1"> 
+                e.printStackTrace(); 
+            } 
+ 
+            v2GetRouteDirection = </span><span class="s0">new </span><span class="s1">v2GetRouteDirection(); 
+            SupportMapFragment supportMapFragment = (SupportMapFragment) getSupportFragmentManager() 
+                    .findFragmentById(R.id.map); 
+            mGoogleMap = supportMapFragment.getMap(); 
+ 
+            </span><span class="s2">// Enabling MyLocation in Google Map</span><span class="s1"> 
+            mGoogleMap.setMyLocationEnabled(</span><span class="s0">true</span><span class="s1">); 
+            mGoogleMap.getUiSettings().setZoomControlsEnabled(</span><span class="s0">true</span><span class="s1">); 
+            mGoogleMap.getUiSettings().setCompassEnabled(</span><span class="s0">true</span><span class="s1">); 
+            mGoogleMap.getUiSettings().setMyLocationButtonEnabled(</span><span class="s0">true</span><span class="s1">); 
+            mGoogleMap.getUiSettings().setAllGesturesEnabled(</span><span class="s0">true</span><span class="s1">); 
+            mGoogleMap.setTrafficEnabled(</span><span class="s0">true</span><span class="s1">); 
+            mGoogleMap.animateCamera(CameraUpdateFactory.zoomTo(-</span><span class="s4">5</span><span class="s1">)); 
+            markerOptions = </span><span class="s0">new </span><span class="s1">MarkerOptions(); 
+            fromPosition = </span><span class="s0">new </span><span class="s1">LatLng(latitude, longitude); 
+            </span><span class="s2">// fromPosition = new LatLng(40.7127, -74.006086);</span><span class="s1"> 
+            </span><span class="s2">// toPosition = new LatLng(destlat, destlng);</span><span class="s1"> 
+            toPosition = </span><span class="s0">new </span><span class="s1">LatLng(destlat, destlng); 
+            GetRouteTask getRoute = </span><span class="s0">new </span><span class="s1">GetRouteTask(); 
+ 
+            </span><span class="s2">// draw a route between current location and particular destination</span><span class="s1"> 
+            getRoute.execute(); 
+        } </span><span class="s0">else </span><span class="s1">{ 
+            </span><span class="s2">// Internet connection is not present</span><span class="s1"> 
+            </span><span class="s2">// Ask user to connect to Internet</span><span class="s1"> 
+            RelativeLayout rl_back = (RelativeLayout) findViewById(R.id.rl_back); 
+            </span><span class="s0">if </span><span class="s1">(rl_back == </span><span class="s0">null</span><span class="s1">) { 
+                Log.d(</span><span class="s3">&quot;second&quot;</span><span class="s1">, </span><span class="s3">&quot;second&quot;</span><span class="s1">); 
+                RelativeLayout rl_dialoguser = (RelativeLayout) findViewById(R.id.rl_infodialog); 
+ 
+                layout12 = getLayoutInflater().inflate( 
+                        R.layout.connectiondialog, rl_dialoguser, </span><span class="s0">false</span><span class="s1">); 
+ 
+                rl_dialoguser.addView(layout12); 
+                rl_dialoguser.startAnimation(AnimationUtils.loadAnimation( 
+                        MainActivity.</span><span class="s0">this</span><span class="s1">,R.anim.popup)); 
+                Button btn_yes = (Button) layout12.findViewById(R.id.btn_yes); 
+                btn_yes.setOnClickListener(</span><span class="s0">new </span><span class="s1">OnClickListener() { 
+ 
+                    @Override 
+                    </span><span class="s0">public void </span><span class="s1">onClick(View v) { 
+                        </span><span class="s2">// TODO Auto-generated method stub</span><span class="s1"> 
+                        finish(); 
+                    } 
+                }); 
+            } 
+        } 
+         
+         
+    } 
+ 
+    </span><span class="s0">private class </span><span class="s1">GetRouteTask </span><span class="s0">extends </span><span class="s1">AsyncTask&lt;String, Void, String&gt; { 
+ 
+        </span><span class="s0">private </span><span class="s1">ProgressDialog Dialog; 
+        String response = </span><span class="s3">&quot;&quot;</span><span class="s1">; 
+ 
+        @Override 
+        </span><span class="s0">protected void </span><span class="s1">onPreExecute() { 
+            Dialog = </span><span class="s0">new </span><span class="s1">ProgressDialog(MainActivity.</span><span class="s0">this</span><span class="s1">); 
+            Dialog.setMessage(</span><span class="s3">&quot;Loading route...&quot;</span><span class="s1">); 
+            Dialog.show(); 
+        } 
+ 
+        @Override 
+        </span><span class="s0">protected </span><span class="s1">String doInBackground(String... urls) { 
+            </span><span class="s2">// Get All Route values</span><span class="s1"> 
+            document = v2GetRouteDirection.getDocument(fromPosition, 
+                    toPosition, 
+                    papaye.restaurant.v2GetRouteDirection.MODE_DRIVING); 
+            response = </span><span class="s3">&quot;Success&quot;</span><span class="s1">; 
+            </span><span class="s0">return </span><span class="s1">response; 
+ 
+        } 
+ 
+        @Override 
+        </span><span class="s0">protected void </span><span class="s1">onPostExecute(String result) { 
+            mGoogleMap.clear(); 
+            </span><span class="s0">if </span><span class="s1">(response.equalsIgnoreCase(</span><span class="s3">&quot;Success&quot;</span><span class="s1">)) { 
+                ArrayList&lt;LatLng&gt; directionPoint = v2GetRouteDirection 
+                        .getDirection(document); 
+                PolylineOptions rectLine = </span><span class="s0">new </span><span class="s1">PolylineOptions().width(</span><span class="s4">10</span><span class="s1">) 
+                        .color(Color.RED); 
+ 
+                </span><span class="s0">for </span><span class="s1">(</span><span class="s0">int </span><span class="s1">i = </span><span class="s4">0</span><span class="s1">; i &lt; directionPoint.size(); i++) { 
+                    rectLine.add(directionPoint.get(i)); 
+                } 
+                </span><span class="s2">// Adding route on the map</span><span class="s1"> 
+                mGoogleMap.addPolyline(rectLine); 
+                markerOptions.position(toPosition); 
+                markerOptions.draggable(</span><span class="s0">true</span><span class="s1">); 
+                customMarkerOne = </span><span class="s0">new </span><span class="s1">CustomMarker(</span><span class="s3">&quot;markerOne&quot;</span><span class="s1">, latitude, 
+                        longitude); 
+                customMarkerTwo = </span><span class="s0">new </span><span class="s1">CustomMarker(</span><span class="s3">&quot;markerOne&quot;</span><span class="s1">, destlat, 
+                        destlng); 
+                Marker newMark = mGoogleMap.addMarker(markerOptions); 
+                </span><span class="s2">// mGoogleMap.addMarker(markerOptions);</span><span class="s1"> 
+ 
+                addMarkerToHashMap(customMarkerOne, newMark); 
+                addMarkerToHashMap(customMarkerTwo, newMark); 
+                zoomToMarkers(btn_detail); 
+                mGoogleMap 
+                        .setOnMarkerClickListener(</span><span class="s0">new </span><span class="s1">OnMarkerClickListener() { 
+ 
+                            @Override 
+                            </span><span class="s0">public boolean </span><span class="s1">onMarkerClick(Marker arg0) { 
+                                </span><span class="s2">// TODO Auto-generated method stub</span><span class="s1"> 
+                                Button btn_detail = (Button) findViewById(R.id.btn_detail); 
+                                btn_detail.setVisibility(View.VISIBLE); 
+                                btn_detail.setText(</span><span class="s3">&quot;&quot; </span><span class="s1">+ arg0.getPosition() 
+                                        + </span><span class="s3">&quot;</span><span class="s0">\n</span><span class="s3">&quot; </span><span class="s1">+ </span><span class="s3">&quot;Name: &quot; </span><span class="s1">+ nm + </span><span class="s3">&quot;</span><span class="s0">\n</span><span class="s3">&quot;</span><span class="s1"> 
+                                        + </span><span class="s3">&quot;Address: &quot; </span><span class="s1">+ ad); 
+                                </span><span class="s0">return false</span><span class="s1">; 
+                            } 
+                        }); 
+            } 
+ 
+            Dialog.dismiss(); 
+        } 
+    } 
+ 
+    </span><span class="s0">public void </span><span class="s1">addMarkerToHashMap(CustomMarker customMarker, Marker marker) { 
+        setUpMarkersHashMap(); 
+        markersHashMap.put(customMarker, marker); 
+ 
+    } 
+ 
+    </span><span class="s0">public void </span><span class="s1">setUpMarkersHashMap() { 
+        </span><span class="s0">if </span><span class="s1">(markersHashMap == </span><span class="s0">null</span><span class="s1">) { 
+            markersHashMap = </span><span class="s0">new </span><span class="s1">HashMap&lt;CustomMarker, Marker&gt;(); 
+        } 
+    } 
+ 
+    </span><span class="s0">public void </span><span class="s1">zoomToMarkers(View v) { 
+        zoomAnimateLevelToFitMarkers(</span><span class="s4">120</span><span class="s1">); 
+    } 
+ 
+    </span><span class="s0">public void </span><span class="s1">zoomAnimateLevelToFitMarkers(</span><span class="s0">int </span><span class="s1">padding) { 
+        iter = markersHashMap.entrySet().iterator(); 
+        LatLngBounds.Builder b = </span><span class="s0">new </span><span class="s1">LatLngBounds.Builder(); 
+ 
+        LatLng ll = </span><span class="s0">null</span><span class="s1">; 
+        </span><span class="s0">while </span><span class="s1">(iter.hasNext()) { 
+            Map.Entry mEntry = iter.next(); 
+            CustomMarker key = (CustomMarker) mEntry.getKey(); 
+            </span><span class="s2">// ll = new LatLng(destlat,destlng);</span><span class="s1"> 
+            </span><span class="s2">// ll = new LatLng(21.2049, 72.8406);</span><span class="s1"> 
+            ll = </span><span class="s0">new </span><span class="s1">LatLng(key.getCustomMarkerLatitude(), 
+                    key.getCustomMarkerLongitude()); 
+            b.include(ll); 
+        } 
+        </span><span class="s0">try </span><span class="s1">{ 
+            LatLngBounds bounds = b.build(); 
+            Log.d(</span><span class="s3">&quot;bounds&quot;</span><span class="s1">, </span><span class="s3">&quot;&quot; </span><span class="s1">+ bounds); 
+ 
+            </span><span class="s2">// Change the padding as per needed</span><span class="s1"> 
+            cu = CameraUpdateFactory.newLatLngBounds(bounds, </span><span class="s4">25</span><span class="s1">); 
+            mGoogleMap.animateCamera(cu); 
+        } </span><span class="s0">catch </span><span class="s1">(IllegalStateException e) { 
+            </span><span class="s2">// TODO: handle exception</span><span class="s1"> 
+            e.printStackTrace(); 
+        } 
+ 
+    } 
+ 
+    @Override 
+    </span><span class="s0">protected void </span><span class="s1">onStop() { 
+        </span><span class="s0">super</span><span class="s1">.onStop(); 
+        finish(); 
+    } 
+ 
+} 
+</span></pre>
+</body>
+</html>
